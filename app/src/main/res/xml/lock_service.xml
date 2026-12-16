@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Window changes give the package name of each app that comes to the front.
+  Clicks, scrolls and typing only restart the "back to the face before the
+  screen dims" timer. Content access is used to spot the watch face
+  picker/editor, notification cards (by app name) and who a Messages
+  conversation is with.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewClicked|typeViewLongClicked|typeViewScrolled|typeViewTextChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/lock_description"
+    android:notificationTimeout="100" />

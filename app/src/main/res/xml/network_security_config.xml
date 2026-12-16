@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS only, system certificates only. The emulator tests swap in a
+     debug-build copy that also trusts their throwaway test certificate
+     (see app/build.gradle.kts, -Pe2eRes); release builds never do. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

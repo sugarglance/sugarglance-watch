@@ -1,0 +1,67 @@
+# Builds the installers: Windows .msi and Mac .dmg, each carrying the signed
+# release watch APKs and that OS's adb. Run by hand (Actions tab →
+# "Package installers" → Run workflow). The results are private build
+# artifacts on this run; nothing is published anywhere.
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   SG_KEYSTORE_B64   the release keystore, base64
+#   SG_STOREPASSWORD  its password
+#   SG_KEYALIAS       sugarglance
+#   SG_KEYPASSWORD    the key's password
+name: Package installers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows (.msi), os: windows-latest, task: packageMsi }
+          - { name: Mac (.dmg), os: macos-latest, task: packageDmg }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Release key
+        shell: bash
+        env:
+          SG_KEYSTORE_B64: ${{ secrets.SG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$SG_KEYSTORE_B64" ]; then echo "::error::Add the SG_* signing secrets first (see the top of this file)"; exit 1; fi
+          echo "$SG_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "SG_STOREFILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Signed watch APKs
+        shell: bash
+        env:
+          SG_STOREPASSWORD: ${{ secrets.SG_STOREPASSWORD }}
+          SG_KEYALIAS: ${{ secrets.SG_KEYALIAS }}
+          SG_KEYPASSWORD: ${{ secrets.SG_KEYPASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Installer
+        shell: bash
+        run: ./gradlew --no-daemon -p installer test ${{ matrix.task }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SugarGlance-Installer-${{ runner.os }}
+          path: |
+            installer/build/compose/binaries/main/msi/*.msi
+            installer/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+
+      - name: Remove the key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/release.jks"

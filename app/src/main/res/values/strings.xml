@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_description">SugarGlance parental lock: asks for a PIN before opening apps other than SugarGlance, phone and emergency SOS, and keeps the SugarGlance face from being changed.</string>
+</resources>

@@ -1,0 +1,13 @@
+# Build output and local machine settings
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+
+# Never commit binaries or signing keys (releases live in ~/Desktop/bg-watch-releases)
+*.apk
+*.aab
+*.keystore
+*.jks

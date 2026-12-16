@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFaceInfo>
+    <Preview value="@drawable/preview" />
+    <!-- Editable so the glucose slot can be pointed at "BG" by hand if the
+         default below didn't take (e.g. the face was installed first). -->
+    <Editable value="true" />
+</WatchFaceInfo>

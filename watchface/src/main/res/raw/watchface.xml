@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One thing on screen: his glucose, as big and bold as fits.
+
+   +4 · 3m ago   <- small grey line: change from ~5 min earlier and the reading's
+                    age (ticks on its own), or why there's no number: No reading 23m,
+                    Bridge offline, No CGM data, No connection, Server error, Not updating
+    142↑         <- big line, colored by range. A current reading or a double dash,
+                    never an old number.
+    10:42        <- time
+
+  Colors (change the numbers in the Expressions below):
+    under 80   red      matches the LOW alarm
+    80 - 180   green    target range
+    181 - 260  yellow
+    over 260   orange
+    no number  white
+
+  The BG app sends a RANGED_VALUE:  reading + 1000 x missed.  The reading
+  (value % 1000; 0 = no current reading) picks the color. The thousands say
+  what he missed from PEOPLE (app Config.kt): 1 a call (blue ring, phone emoji),
+  2 a text (green ring, speech bubble), 3 both. The emoji sits at the top (the
+  bottom is where the watch draws its own unread dot). Tapping the face opens
+  what he missed: the Call picker with the caller outlined, or the conversation. No gauge is drawn.
+
+  If the BG app hasn't refreshed for 11 minutes the value expires and the slot
+  shows a grey double dash with "Not updating" instead of an old number.
+  (XML forbids two hyphens in a row inside a comment, so it isn't drawn here.)
+-->
+<WatchFace width="450" height="450">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:42:00" />
+
+    <Scene backgroundColor="#ff000000">
+
+        <ComplicationSlot
+            slotId="0"
+            displayName="@string/bg_slot"
+            x="0" y="0" width="450" height="450"
+            supportedTypes="RANGED_VALUE EMPTY"
+            isCustomizable="true">
+
+            <DefaultProviderPolicy
+                defaultSystemProvider="EMPTY"
+                defaultSystemProviderType="EMPTY"
+                primaryProvider="io.github.sugarglance/io.github.sugarglance.BgComplicationService"
+                primaryProviderType="RANGED_VALUE" />
+
+            <BoundingBox x="0" y="0" width="450" height="450" />
+
+            <Complication type="RANGED_VALUE">
+                <!-- missed call / unread text: ring around the edge (blue / green) + emoji at the top -->
+                <Condition>
+                    <Expressions>
+                        <Expression name="both"><![CDATA[[COMPLICATION.RANGED_VALUE_VALUE] >= 3000]]></Expression>
+                        <Expression name="text"><![CDATA[[COMPLICATION.RANGED_VALUE_VALUE] >= 2000]]></Expression>
+                        <Expression name="call"><![CDATA[[COMPLICATION.RANGED_VALUE_VALUE] >= 1000]]></Expression>
+                    </Expressions>
+                    <Compare expression="both">
+                        <PartDraw x="0" y="0" width="450" height="450">
+                            <Ellipse x="8" y="8" width="434" height="434">
+                                <Stroke color="#ff2196f3" thickness="14" />
+                            </Ellipse>
+                            <Ellipse x="24" y="24" width="402" height="402">
+                                <Stroke color="#ff4caf50" thickness="10" />
+                            </Ellipse>
+                        </PartDraw>
+                        <PartText x="0" y="10" width="450" height="52">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="36" color="#ffffffff">📞💬</Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="text">
+                        <PartDraw x="0" y="0" width="450" height="450">
+                            <Ellipse x="8" y="8" width="434" height="434">
+                                <Stroke color="#ff4caf50" thickness="14" />
+                            </Ellipse>
+                        </PartDraw>
+                        <PartText x="0" y="10" width="450" height="52">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="36" color="#ffffffff">💬</Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="call">
+                        <PartDraw x="0" y="0" width="450" height="450">
+                            <Ellipse x="8" y="8" width="434" height="434">
+                                <Stroke color="#ff2196f3" thickness="14" />
+                            </Ellipse>
+                        </PartDraw>
+                        <PartText x="0" y="10" width="450" height="52">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="36" color="#ffffffff">📞</Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                </Condition>
+
+                <!-- small line -->
+                <PartText x="0" y="60" width="450" height="50">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="34" color="#ff9e9e9e">
+                            <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+
+                <!-- big line, colored by range -->
+                <Condition>
+                    <Expressions>
+                        <Expression name="none"><![CDATA[([COMPLICATION.RANGED_VALUE_VALUE] % 1000) <= 0]]></Expression>
+                        <Expression name="low"><![CDATA[([COMPLICATION.RANGED_VALUE_VALUE] % 1000) < 80]]></Expression>
+                        <Expression name="inRange"><![CDATA[([COMPLICATION.RANGED_VALUE_VALUE] % 1000) <= 180]]></Expression>
+                        <Expression name="above"><![CDATA[([COMPLICATION.RANGED_VALUE_VALUE] % 1000) <= 260]]></Expression>
+                    </Expressions>
+                    <Compare expression="none">
+                        <PartText x="0" y="110" width="450" height="200">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ffffffff">
+                                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="low">
+                        <PartText x="0" y="110" width="450" height="200">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ffff5252">
+                                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="inRange">
+                        <PartText x="0" y="110" width="450" height="200">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ff69f0ae">
+                                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Compare expression="above">
+                        <PartText x="0" y="110" width="450" height="200">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ffffd740">
+                                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartText x="0" y="110" width="450" height="200">
+                            <Text align="CENTER">
+                                <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ffff9100">
+                                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Complication>
+
+            <Complication type="EMPTY">
+                <PartText x="0" y="60" width="450" height="50">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="34" color="#ff9e9e9e">Not updating</Font>
+                    </Text>
+                </PartText>
+                <PartText x="0" y="110" width="450" height="200">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="150" weight="BOLD" color="#ff9e9e9e">--</Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- Box must be taller than the font: the renderer drops TimeText whose
+             text bounds don't fit ("Text bound is larger than size of TimeText"). -->
+        <DigitalClock x="0" y="310" width="450" height="100">
+            <TimeText x="0" y="0" width="450" height="100" format="h:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="56" color="#ffffffff" />
+            </TimeText>
+        </DigitalClock>
+    </Scene>
+</WatchFace>
